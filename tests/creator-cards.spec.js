@@ -1,12 +1,19 @@
 const { expect } = require('chai');
 const createMockServer = require('@app-core/mock-server');
 const { MockModelStubs } = require('@app/mock-models');
+const { hash } = require('@app-core/security');
 
 const server = createMockServer(['endpoints/creator-cards']);
 
 const post = (body) => server.post('/creator-cards', { body });
 const get = (slug, query) => server.get(`/creator-cards/${slug}`, { query });
 const del = (slug, body) => server.delete(`/creator-cards/${slug}`, { body });
+
+let hashedA1B2C3;
+
+before(async () => {
+  hashedA1B2C3 = await hash.createBHash('A1B2C3');
+});
 
 describe('Creator Cards API', () => {
   describe('POST /creator-cards', () => {
@@ -191,7 +198,7 @@ describe('Creator Cards API', () => {
       it('TC-05: should return card without access_code when correct pin is supplied', async () => {
         const stub = MockModelStubs.CreatorCard.configureStubs({
           method: 'findOne',
-          docConfig: { status: 'published', access_type: 'private', access_code: 'A1B2C3' },
+          docConfig: { status: 'published', access_type: 'private', access_code: hashedA1B2C3 },
         });
 
         const res = await get('vip-rate-card', { access_code: 'A1B2C3' });
@@ -234,7 +241,7 @@ describe('Creator Cards API', () => {
         beforeEach(() => {
           findOneStub = MockModelStubs.CreatorCard.configureStubs({
             method: 'findOne',
-            docConfig: { status: 'published', access_type: 'private', access_code: 'A1B2C3' },
+            docConfig: { status: 'published', access_type: 'private', access_code: hashedA1B2C3 },
           });
         });
 
@@ -279,6 +286,7 @@ describe('Creator Cards API', () => {
         expect(res.data.data.slug).to.equal('ada-designs-things');
         expect(res.data.data).to.not.have.property('_id');
         expect(res.data.data.updated).to.equal(res.data.data.deleted);
+        expect(res.data.data.access_code).to.equal(null);
       });
     });
 

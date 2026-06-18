@@ -26,8 +26,9 @@ async function deleteCreatorCard(serviceData) {
 
   const response = serializeCard(
     { ...card, deleted: deletedAt, updated: deletedAt },
-    { includeAccessCode: true }
+    { includeAccessCode: false }
   );
+  response.access_code = null;
   return response;
 }
 

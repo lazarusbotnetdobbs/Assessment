@@ -1,6 +1,7 @@
 const validator = require('@app-core/validator');
 const { throwAppError } = require('@app-core/errors');
 const { appLogger } = require('@app-core/logger');
+const { hash } = require('@app-core/security');
 const { CreatorCardMessages, CreatorCardStatusCode } = require('@app/messages/creator-card');
 const CreatorCardRepository = require('@app/repository/creator-card');
 const { generateSlugCandidate, generateSuffix } = require('./helpers/generate-slug');
@@ -95,6 +96,8 @@ async function createCreatorCard(serviceData) {
       }
     }
 
+    const storedCode = isPrivate ? await hash.createBHash(data.access_code) : undefined;
+
     const created = await CreatorCardRepository.create({
       title: data.title,
       description: data.description,
@@ -104,11 +107,12 @@ async function createCreatorCard(serviceData) {
       service_rates: data.service_rates,
       status: data.status,
       access_type: data.access_type,
-      access_code: data.access_code,
+      access_code: storedCode,
       deleted: null,
     });
 
-    response = serializeCard(created, { includeAccessCode: true });
+    response = serializeCard(created, { includeAccessCode: false });
+    response.access_code = isPrivate ? data.access_code : null;
   } catch (error) {
     appLogger.errorX(error, 'create-creator-card-error');
     throw error;

@@ -1,4 +1,5 @@
 const { throwAppError } = require('@app-core/errors');
+const { hash } = require('@app-core/security');
 const { CreatorCardMessages, CreatorCardStatusCode } = require('@app/messages/creator-card');
 const CreatorCardRepository = require('@app/repository/creator-card');
 const serializeCard = require('./helpers/serialize-card');
@@ -20,8 +21,14 @@ async function getCreatorCardBySlug(serviceData) {
     throwAppError(CreatorCardMessages.CARD_IS_PRIVATE, CreatorCardStatusCode.PRIVATE_NO_CODE);
   }
 
-  if (card.access_type === 'private' && accessCode !== card.access_code) {
-    throwAppError(CreatorCardMessages.INVALID_ACCESS_CODE, CreatorCardStatusCode.PRIVATE_BAD_CODE);
+  if (card.access_type === 'private') {
+    const isValid = await hash.validateBHash(accessCode, card.access_code);
+    if (!isValid) {
+      throwAppError(
+        CreatorCardMessages.INVALID_ACCESS_CODE,
+        CreatorCardStatusCode.PRIVATE_BAD_CODE
+      );
+    }
   }
 
   const response = serializeCard(card, { includeAccessCode: false });
