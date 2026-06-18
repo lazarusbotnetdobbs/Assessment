@@ -4,7 +4,7 @@ const schemaConfig = {
   _id: { type: SchemaTypes.ULID, required: true },
   title: { type: SchemaTypes.String, required: true },
   description: { type: SchemaTypes.String },
-  slug: { type: SchemaTypes.String, required: true, index: true },
+  slug: { type: SchemaTypes.String, required: true },
   creator_reference: { type: SchemaTypes.String, required: true, index: true },
   links: { type: SchemaTypes.Mixed },
   service_rates: { type: SchemaTypes.Mixed },

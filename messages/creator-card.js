@@ -1,6 +1,10 @@
 const CreatorCardMessages = {
   SLUG_TAKEN: 'Slug is already taken',
+  SLUG_UNIQUE_FAILED: 'Could not generate a unique slug. Please provide one explicitly.',
+  INVALID_SLUG_FORMAT: 'Slug may only contain lowercase letters, numbers, hyphens, and underscores',
+  INVALID_RATE_AMOUNT: 'service_rates.rates[].amount must be a positive integer with no decimals',
   MISSING_ACCESS_CODE: 'access_code is required when access_type is private',
+  INVALID_ACCESS_CODE_FORMAT: 'access_code must be exactly 6 alphanumeric characters',
   ACCESS_CODE_ON_PUBLIC: 'access_code can only be set on private cards',
 
   CARD_NOT_FOUND: 'Creator card not found',
